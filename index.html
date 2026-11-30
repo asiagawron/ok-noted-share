@@ -83,8 +83,9 @@
   .file { color: var(--accent); display: inline-flex; align-items: center; gap: 6px; text-align: left; }
   .file svg { flex: 0 0 auto; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .row .value .file, .row .lines .file { text-align: right; }
-  .viewer { position: fixed; inset: 0; z-index: 10; overflow-y: auto; background: var(--page); padding: max(12px, env(safe-area-inset-top)) 16px 48px; }
-  .viewer .bar { max-width: 640px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 8px 0 12px; border-bottom: 0.5px solid rgba(var(--ink), 0.15); }
+  .viewer { position: fixed; inset: 0; z-index: 10; overflow-y: auto; background: var(--page); padding: 0 16px 48px; }
+  /* The title and Close stay put at the top while the pictures scroll under them. */
+  .viewer .bar { position: sticky; top: 0; z-index: 1; background: var(--page); max-width: 640px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: max(12px, env(safe-area-inset-top)) 0 12px; border-bottom: 0.5px solid rgba(var(--ink), 0.15); }
   .viewer .bar strong { font-size: 20px; font-weight: 700; overflow-wrap: anywhere; }
   .viewer .bar button { border: 0; background: none; font: inherit; color: var(--accent); cursor: pointer; padding: 4px 0; }
   .viewer .pictures { max-width: 640px; margin: 0 auto; }
