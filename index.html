@@ -17,11 +17,12 @@
   :root {
     --page: #ffffff;
     --ink: 0, 0, 0;
-    --accent: #0a84ff;
+    /* The default system blue (light and dark), whatever accent the app uses. */
+    --accent: #007aff;
     --gap: 24px;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --page: #000000; --ink: 255, 255, 255; }
+    :root { --page: #000000; --ink: 255, 255, 255; --accent: #0a84ff; }
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; background: var(--page); }
@@ -60,7 +61,17 @@
   .row.stacked { flex-direction: column; align-items: stretch; gap: 8px; }
   .row.stacked .top { display: flex; justify-content: space-between; gap: 16px; }
   .row.stacked .top .value { flex: 0 0 auto; }
-  .row.stacked .items { display: flex; flex-direction: column; gap: 4px; text-align: left; overflow-wrap: anywhere; }
+  .row.stacked { gap: 14px; }
+  ol.deliverables { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+  ol.deliverables li { display: flex; align-items: flex-start; gap: 8px; }
+  ol.deliverables .number { flex: 0 0 auto; min-width: 1.6em; color: rgba(var(--ink), 0.45); font-variant-numeric: tabular-nums; }
+  ol.deliverables .text { flex: 1 1 auto; overflow-wrap: anywhere; }
+  ol.deliverables .title { color: rgba(var(--ink), 0.85); }
+  ol.deliverables .detail { margin-top: 2px; font-size: 15px; color: rgba(var(--ink), 0.45); }
+  /* A completed deliverable is greyed out, as in the app, with the checkmark on the far right. */
+  ol.deliverables li.done .title { color: rgba(var(--ink), 0.45); }
+  ol.deliverables li.done .detail { color: rgba(var(--ink), 0.2); }
+  ol.deliverables .check { flex: 0 0 auto; width: 17px; height: 17px; margin-top: 2px; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   a { color: var(--accent); text-decoration: none; }
   .file { color: var(--accent); }
 
@@ -103,7 +114,6 @@
 
   function render(page) {
     document.title = page.title;
-    document.documentElement.style.setProperty("--accent", page.accent || "#0a84ff");
     const owner = page.owner || [];
     const ownerName = owner.find((r) => r.label === "Business") || owner.find((r) => r.label === "Name");
     const ownerRest = owner.filter((r) => r !== ownerName);
@@ -118,10 +128,17 @@
     for (const section of page.sections || []) {
       html += `<section><h2>${escape(section.title)}</h2>`;
       for (const row of section.rows || []) {
-        // Deliverables: the name with "done/all" on the far right, then the list under it, on the left.
-        if (row.count) {
-          html += `<div class="row stacked"><div class="top"><div class="label">${escape(row.label)}</div><div class="value">${escape(row.count)}</div></div>
-            <div class="items value">${(row.lines || []).map((line) => `<span>${linkify(line)}</span>`).join("")}</div></div>`;
+        // Deliverables: the name with "done/all" on the far right, then each one numbered under it,
+        // its details below in smaller text, and a checkmark on the right once it's done (like the app).
+        if (row.deliverables) {
+          const done = row.deliverables.filter((item) => item.done).length;
+          const items = row.deliverables.map((item, index) => `<li class="${item.done ? "done" : ""}">
+              <span class="number">${index + 1}.</span>
+              <div class="text"><div class="title">${linkify(item.title)}</div>${item.detail ? `<div class="detail">${linkify(item.detail)}</div>` : ""}</div>
+              ${item.done ? `<svg class="check" viewBox="0 0 16 16" aria-label="Done"><path d="M2.5 8.5l3.5 3.5 7.5-8" /></svg>` : ""}
+            </li>`).join("");
+          html += `<div class="row stacked"><div class="top"><div class="label">${escape(row.label)}</div><div class="value">${done}/${row.deliverables.length}</div></div>
+            <ol class="deliverables">${items}</ol></div>`;
           continue;
         }
         // The value, then any lines under it (an invoice: "3 000 zł · Paid", then "Paid Nov 2nd").
