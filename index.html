@@ -46,11 +46,13 @@
   header.screen .subtitle { margin-top: 4px; font-size: 15px; }
 
   .from { display: flex; flex-direction: column; gap: 2px; padding: 12px 0 0; font-size: 15px; }
-  .from .who { font-weight: 600; color: rgba(var(--ink), 0.85); }
+  /* Your name and your business name: the same bold, full white (or black) text. */
+  .from .who { font-weight: 700; color: rgb(var(--ink)); }
   .from .group { margin-top: 10px; }
 
   section { margin-top: var(--gap); }
-  section h2 { margin: 0; padding: 12px 0; font-size: 18px; font-weight: 600; color: rgba(var(--ink), 0.45); }
+  /* Section headers: full white, bold, a size below the title. */
+  section h2 { margin: 0; padding: 12px 0; font-size: 24px; font-weight: 700; letter-spacing: -0.2px; color: rgb(var(--ink)); }
 
   .row {
     display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
@@ -189,8 +191,8 @@
     // Your details in the order of Settings (name, email, phone, business name, tax ID): the first one
     // stands out, and the business part starts after a bigger gap.
     const ownerLines = owner.map((r, index) => {
-      const classes = [index === 0 ? "who" : "value", (r.label === "Business" || r.label === "Tax ID") && index > 0 && !["Business", "Tax ID"].includes(owner[index - 1].label) ? "group" : ""];
-      return `<span class="${classes.join(" ").trim()}">${index === 0 ? escape(r.value) : linkify(r.value)}</span>`;
+      const classes = [r.label === "Name" || r.label === "Business" ? "who" : "value", (r.label === "Business" || r.label === "Tax ID") && index > 0 && !["Business", "Tax ID"].includes(owner[index - 1].label) ? "group" : ""];
+      return `<span class="${classes.join(" ").trim()}">${r.label === "Name" || r.label === "Business" ? escape(r.value) : linkify(r.value)}</span>`;
     });
     let html = `<header class="screen">
       <h1>${escape(page.title)}</h1>
