@@ -47,6 +47,7 @@
 
   .from { display: flex; flex-direction: column; gap: 2px; padding: 12px 0 0; font-size: 15px; }
   .from .who { font-weight: 600; color: rgba(var(--ink), 0.85); }
+  .from .group { margin-top: 10px; }
 
   section { margin-top: var(--gap); }
   section h2 { margin: 0; padding: 12px 0; font-size: 18px; font-weight: 600; color: rgba(var(--ink), 0.45); }
@@ -115,15 +116,16 @@
   function render(page) {
     document.title = page.title;
     const owner = page.owner || [];
-    const ownerName = owner.find((r) => r.label === "Business") || owner.find((r) => r.label === "Name");
-    const ownerRest = owner.filter((r) => r !== ownerName);
+    // Your details in the order of Settings (name, email, phone, business name, tax ID): the first one
+    // stands out, and the business part starts after a bigger gap.
+    const ownerLines = owner.map((r, index) => {
+      const classes = [index === 0 ? "who" : "value", (r.label === "Business" || r.label === "Tax ID") && index > 0 && !["Business", "Tax ID"].includes(owner[index - 1].label) ? "group" : ""];
+      return `<span class="${classes.join(" ").trim()}">${index === 0 ? escape(r.value) : linkify(r.value)}</span>`;
+    });
     let html = `<header class="screen">
       <h1>${escape(page.title)}</h1>
       ${page.subtitle ? `<div class="subtitle value">${escape(page.subtitle)}</div>` : ""}
-      ${owner.length ? `<div class="from">
-        ${ownerName ? `<span class="who">${escape(ownerName.value)}</span>` : ""}
-        ${ownerRest.map((r) => `<span class="value">${r.label === "Tax ID" ? "Tax ID " + escape(r.value) : linkify(r.value)}</span>`).join("")}
-      </div>` : ""}
+      ${owner.length ? `<div class="from">${ownerLines.join("")}</div>` : ""}
     </header>`;
     for (const section of page.sections || []) {
       html += `<section><h2>${escape(section.title)}</h2>`;
