@@ -127,7 +127,12 @@
       html += `</section>`;
     }
     const updated = page.updated ? new Date(page.updated) : null;
-    html += `<footer>${updated ? "Updated " + updated.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : ""}</footer>`;
+    // "Updated 30 Nov 2026, 13:05" - the date and the time, in the reader's own time zone.
+    const updatedText = updated
+      ? updated.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) + ", " +
+        updated.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })
+      : "";
+    html += `<footer>${updated ? "Updated " + updatedText : ""}</footer>`;
     app.innerHTML = html;
   }
 
