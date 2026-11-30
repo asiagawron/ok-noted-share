@@ -141,7 +141,7 @@
             <ol class="deliverables">${items}</ol></div>`;
           continue;
         }
-        // The value, then any lines under it (an invoice: "3 000 zł · Paid", then "Paid Nov 2nd").
+        // The value, then any lines under it (an invoice: "5 000 PLN – Sent", then "(Sent Nov 30th, Due Dec 7th)").
         const parts = [row.value, ...(row.lines || [])].filter((text) => text);
         const right = parts.length > 1
           ? `<div class="lines value">${parts.map((line) => `<span>${linkify(line)}</span>`).join("")}</div>`
