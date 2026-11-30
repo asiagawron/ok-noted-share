@@ -86,13 +86,24 @@
   .viewer .pictures { max-width: 640px; margin: 0 auto; }
   .viewer img { display: block; width: 100%; height: auto; margin: 16px 0; border-radius: 8px; }
 
+  /* The loading wheel: the iOS one (twelve spokes that fade round), centred, in the accent blue. */
+  .loading { display: flex; align-items: center; justify-content: center; min-height: 80vh; }
+  .spinner { position: relative; width: 32px; height: 32px; }
+  .spinner i {
+    position: absolute; left: 50%; top: 0; width: 3px; height: 8px; margin-left: -1.5px; border-radius: 2px;
+    background: var(--accent); transform-origin: 50% 16px; opacity: 0.15;
+    transform: rotate(calc(var(--n) * 30deg));
+    animation: spoke 1s linear infinite; animation-delay: calc((var(--n) - 12) * 1s / 12);
+  }
+  @keyframes spoke { from { opacity: 1; } to { opacity: 0.15; } }
+
   .state { padding: 64px 0; text-align: center; }
   .state h1 { font-size: 22px; margin: 0 0 8px; }
   footer { margin-top: 40px; text-align: center; font-size: 13px; color: rgba(var(--ink), 0.2); }
 </style>
 </head>
 <body>
-<main id="app"><div class="state value">Loading…</div></main>
+<main id="app"><div class="loading" role="status" aria-label="Loading"><div class="spinner"><i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i><i style="--n:3"></i><i style="--n:4"></i><i style="--n:5"></i><i style="--n:6"></i><i style="--n:7"></i><i style="--n:8"></i><i style="--n:9"></i><i style="--n:10"></i><i style="--n:11"></i></div></div></main>
 <script>
   // Filled in once: the app's iCloud space and a read-only token from the CloudKit console.
   const CONTAINER = "iCloud.ag.OKNoted";
