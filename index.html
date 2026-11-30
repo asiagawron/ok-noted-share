@@ -57,6 +57,10 @@
   .row .label { flex: 0 1 auto; }
   .row .value { flex: 1 1 auto; text-align: right; overflow-wrap: anywhere; }
   .row .lines { flex: 1 1 auto; text-align: right; display: flex; flex-direction: column; gap: 4px; }
+  .row.stacked { flex-direction: column; align-items: stretch; gap: 8px; }
+  .row.stacked .top { display: flex; justify-content: space-between; gap: 16px; }
+  .row.stacked .top .value { flex: 0 0 auto; }
+  .row.stacked .items { display: flex; flex-direction: column; gap: 4px; text-align: left; overflow-wrap: anywhere; }
   a { color: var(--accent); text-decoration: none; }
   .file { color: var(--accent); }
 
@@ -114,6 +118,12 @@
     for (const section of page.sections || []) {
       html += `<section><h2>${escape(section.title)}</h2>`;
       for (const row of section.rows || []) {
+        // Deliverables: the name with "done/all" on the far right, then the list under it, on the left.
+        if (row.count) {
+          html += `<div class="row stacked"><div class="top"><div class="label">${escape(row.label)}</div><div class="value">${escape(row.count)}</div></div>
+            <div class="items value">${(row.lines || []).map((line) => `<span>${linkify(line)}</span>`).join("")}</div></div>`;
+          continue;
+        }
         // The value, then any lines under it (an invoice: "3 000 zł · Paid", then "Paid Nov 2nd").
         const parts = [row.value, ...(row.lines || [])].filter((text) => text);
         const right = parts.length > 1
