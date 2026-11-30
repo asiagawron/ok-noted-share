@@ -1,0 +1,156 @@
+<!doctype html>
+<!--
+  The page a shared project's link opens. It reads the project the app put online
+  (Apple CloudKit, public database, record named after the link's code) and shows it
+  the way the app shows a project: the title on top, then each section with its
+  rows - the name on the left, the value on the right, a fine line under each row.
+  Follows the phone's light or dark look. Your details from Settings come first.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Project</title>
+<style>
+  :root {
+    --page: #ffffff;
+    --ink: 0, 0, 0;
+    --accent: #0a84ff;
+    --gap: 24px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --page: #000000; --ink: 255, 255, 255; }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--page); }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Helvetica Neue", sans-serif;
+    font-size: 17px;
+    line-height: 1.3;
+    color: rgb(var(--ink));
+    -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
+  }
+  main { max-width: 640px; margin: 0 auto; padding: max(12px, env(safe-area-inset-top)) 16px 48px; }
+
+  /* The app's three text tones: labels 85%, values and section titles 45%, hints 20%. */
+  .label { color: rgba(var(--ink), 0.85); }
+  .value { color: rgba(var(--ink), 0.45); }
+  .hint  { color: rgba(var(--ink), 0.2); }
+
+  header.screen { padding: 8px 0 12px; border-bottom: 0.5px solid rgba(var(--ink), 0.15); }
+  header.screen h1 { margin: 0; font-size: 34px; font-weight: 700; letter-spacing: -0.4px; line-height: 1.15; }
+  header.screen .subtitle { margin-top: 4px; font-size: 15px; }
+
+  .from { display: flex; flex-direction: column; gap: 2px; padding: 12px 0 0; font-size: 15px; }
+  .from .who { font-weight: 600; color: rgba(var(--ink), 0.85); }
+
+  section { margin-top: var(--gap); }
+  section h2 { margin: 0; padding: 12px 0; font-size: 18px; font-weight: 600; color: rgba(var(--ink), 0.45); }
+
+  .row {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
+    padding: 12px 0; border-bottom: 0.5px solid rgba(var(--ink), 0.15);
+  }
+  .row .label { flex: 0 1 auto; }
+  .row .value { flex: 1 1 auto; text-align: right; overflow-wrap: anywhere; }
+  .row .lines { flex: 1 1 auto; text-align: right; display: flex; flex-direction: column; gap: 4px; }
+  a { color: var(--accent); text-decoration: none; }
+  .file { color: var(--accent); }
+
+  .state { padding: 64px 0; text-align: center; }
+  .state h1 { font-size: 22px; margin: 0 0 8px; }
+  footer { margin-top: 40px; text-align: center; font-size: 13px; color: rgba(var(--ink), 0.2); }
+</style>
+</head>
+<body>
+<main id="app"><div class="state value">Loading…</div></main>
+<script>
+  // Filled in once: the app's iCloud space and a read-only token from the CloudKit console.
+  const CONTAINER = "iCloud.ag.OKNoted";
+  const API_TOKEN = "ffee6f1764d88af88af7c688299ef19b6c1657ba6b665f510b241a6d2dd55c14";
+
+  const params = new URLSearchParams(location.search);
+  const code = params.get("p");
+  // Builds run from Xcode write to the development space; the App Store app to production.
+  const environment = params.get("env") === "development" ? "development" : "production";
+  const app = document.getElementById("app");
+
+  const escape = (text) => String(text ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  /// Emails, phone numbers and links can be tapped, like in the app.
+  function linkify(text) {
+    const value = String(text ?? "");
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return `<a href="mailto:${escape(value)}">${escape(value)}</a>`;
+    if (/^\+?[\d\s()-]{6,}$/.test(value)) return `<a href="tel:${escape(value.replace(/[^\d+]/g, ""))}">${escape(value)}</a>`;
+    if (/^(https?:\/\/|www\.)\S+$/i.test(value)) {
+      const href = value.startsWith("http") ? value : "https://" + value;
+      const shown = value.replace(/^https?:\/\//i, "").replace(/^www\./i, "").replace(/\/+$/, "");
+      return `<a href="${escape(href)}" target="_blank" rel="noopener">${escape(shown)}</a>`;
+    }
+    return escape(value);
+  }
+
+  function showState(title, text) {
+    app.innerHTML = `<div class="state"><h1>${escape(title)}</h1><div class="value">${escape(text)}</div></div>`;
+  }
+
+  function render(page) {
+    document.title = page.title;
+    document.documentElement.style.setProperty("--accent", page.accent || "#0a84ff");
+    const owner = page.owner || [];
+    const ownerName = owner.find((r) => r.label === "Business") || owner.find((r) => r.label === "Name");
+    const ownerRest = owner.filter((r) => r !== ownerName);
+    let html = `<header class="screen">
+      <h1>${escape(page.title)}</h1>
+      ${page.subtitle ? `<div class="subtitle value">${escape(page.subtitle)}</div>` : ""}
+      ${owner.length ? `<div class="from">
+        ${ownerName ? `<span class="who">${escape(ownerName.value)}</span>` : ""}
+        ${ownerRest.map((r) => `<span class="value">${r.label === "Tax ID" ? "Tax ID " + escape(r.value) : linkify(r.value)}</span>`).join("")}
+      </div>` : ""}
+    </header>`;
+    for (const section of page.sections || []) {
+      html += `<section><h2>${escape(section.title)}</h2>`;
+      for (const row of section.rows || []) {
+        // The value, then any lines under it (an invoice: "3 000 zł · Paid", then "Paid Nov 2nd").
+        const parts = [row.value, ...(row.lines || [])].filter((text) => text);
+        const right = parts.length > 1
+          ? `<div class="lines value">${parts.map((line) => `<span>${linkify(line)}</span>`).join("")}</div>`
+          : `<div class="value">${linkify(parts[0] || "")}</div>`;
+        html += `<div class="row"><div class="label">${escape(row.label)}</div>${right}</div>`;
+      }
+      for (const file of section.files || []) {
+        html += `<div class="row"><div class="label">${escape(file)}</div><div class="value">File</div></div>`;
+      }
+      html += `</section>`;
+    }
+    const updated = page.updated ? new Date(page.updated) : null;
+    html += `<footer>${updated ? "Updated " + updated.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : ""}</footer>`;
+    app.innerHTML = html;
+  }
+
+  async function load() {
+    if (!code) return showState("No project here", "This link is incomplete.");
+    try {
+      const url = `https://api.apple-cloudkit.com/database/1/${CONTAINER}/${environment}/public/records/lookup?ckAPIToken=${encodeURIComponent(API_TOKEN)}`;
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ records: [{ recordName: code }] }),
+      });
+      const data = await response.json();
+      const record = data.records && data.records[0];
+      if (!record || record.serverErrorCode || !record.fields || !record.fields.payload) {
+        return showState("This project isn't shared any more", "Ask for a new link if you still need it.");
+      }
+      render(JSON.parse(record.fields.payload.value));
+    } catch (error) {
+      showState("Couldn't load the project", "Check the internet connection and open the link again.");
+    }
+  }
+  load();
+</script>
+</body>
+</html>
