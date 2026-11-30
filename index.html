@@ -68,6 +68,10 @@
   ol.deliverables { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
   ol.deliverables li { display: flex; align-items: flex-start; gap: 8px; }
   ol.deliverables .text { flex: 1 1 auto; overflow-wrap: anywhere; }
+  .row.entry .text { flex: 1 1 auto; text-align: left; overflow-wrap: anywhere; }
+  .row.entry .title { color: rgba(var(--ink), 0.85); white-space: pre-line; }
+  .row.entry .detail { margin-top: 2px; font-size: 15px; color: rgba(var(--ink), 0.45); }
+  .row.entry .when { flex: 0 0 auto; white-space: nowrap; }
   ol.deliverables .title { color: rgba(var(--ink), 0.85); white-space: pre-line; }
   ol.deliverables .detail { margin-top: 2px; font-size: 15px; color: rgba(var(--ink), 0.45); }
   /* A completed deliverable is greyed out, as in the app, with the checkmark on the far right. */
@@ -225,7 +229,12 @@
             <ol class="deliverables">${items}</ol></div>`;
           continue;
         }
-        // The value, then any lines under it (an invoice: "5 000 PLN – Sent", then "(Sent Nov 30th, Due Dec 7th)").
+        // A revision: the description top left, "1st free revision" under it, the date at the far right.
+        if (row.entry) {
+          html += `<div class="row entry"><div class="text"><div class="title">${linkify(row.entry.title)}</div>${row.entry.detail ? `<div class="detail">${linkify(row.entry.detail)}</div>` : ""}</div><div class="value when">${escape(row.entry.trailing)}</div></div>`;
+          continue;
+        }
+        // The value, then any lines under it (an invoice: "5 000 PLN – Sent", then "Sent Nov 30th, Due Dec 7th").
         const parts = [row.value, ...(row.lines || [])].filter((text) => text);
         const right = parts.length > 1
           ? `<div class="lines value">${parts.map((line) => `<span>${linkify(line)}</span>`).join("")}</div>`
