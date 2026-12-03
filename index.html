@@ -60,7 +60,8 @@
     display: flex; justify-content: space-between; align-items: center; gap: 16px;
     padding: 12px 0; border-bottom: 0.5px solid rgba(var(--ink), 0.15);
   }
-  .row .label { flex: 0 1 auto; }
+  /* A row's name stays on one line; the value next to it gives way (a long one ends in "…"). */
+  .row .label { flex: 0 0 auto; white-space: nowrap; }
   .row .value { flex: 1 1 auto; min-width: 0; text-align: right; overflow-wrap: anywhere; }
   .row .lines { flex: 1 1 auto; text-align: right; display: flex; flex-direction: column; gap: 4px; }
   .row.stacked { flex-direction: column; align-items: stretch; gap: 8px; }
