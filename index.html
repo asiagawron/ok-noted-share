@@ -95,8 +95,9 @@
   /* The Attachments list: each name has the whole width, never shortened. */
   .row.attachment { justify-content: flex-start; }
   .row.attachment .file { display: flex; width: 100%; }
-  /* (A file name breaks anywhere, so each line fills the width instead of stopping at a space.) */
-  .row.attachment .file span { flex: 1 1 auto; min-width: 0; word-break: break-all; }
+  /* (A file name breaks after a space, "-", "." or "_", so a line fills up before it wraps;
+     only a part too long for a whole line breaks inside.) */
+  .row.attachment .file span { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
   .viewer { position: fixed; inset: 0; z-index: 10; overflow-y: auto; background: var(--page); padding: 0 16px 48px; }
   /* The title and Close stay put at the top while the pictures scroll under them. */
   .viewer .bar { position: sticky; top: 0; z-index: 1; background: var(--page); max-width: 640px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: max(12px, env(safe-area-inset-top)) 0 12px; border-bottom: 0.5px solid rgba(var(--ink), 0.15); }
@@ -155,11 +156,14 @@
   let fileURLs = {};
   let galleries = [];
 
+  /// A file name that may break after "-", "." and "_" too (not only at spaces).
+  const breakable = (text) => escape(text).replace(/[-._]/g, "$&<wbr>");
+
   /// An attachment: a PDF opens as a file, pictures open together in one viewer.
   function fileLink(file) {
     if (typeof file === "string") return `<span class="file">${CLIP}<span>${escape(file)}</span></span>`;
     const parts = file.parts || [];
-    const inner = `${CLIP}<span>${escape(file.title)}</span>`;
+    const inner = `${CLIP}<span>${breakable(file.title)}</span>`;
     const first = parts[0];
     if (first && first.type === "application/pdf" && fileURLs[first.record]) {
       return `<a class="file" href="${escape(fileURLs[first.record])}" target="_blank" rel="noopener">${inner}</a>`;
