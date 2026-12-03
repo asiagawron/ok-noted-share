@@ -95,7 +95,8 @@
   /* The Attachments list: each name has the whole width, never shortened. */
   .row.attachment { justify-content: flex-start; }
   .row.attachment .file { display: flex; width: 100%; }
-  .row.attachment .file span { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+  /* (A file name breaks anywhere, so each line fills the width instead of stopping at a space.) */
+  .row.attachment .file span { flex: 1 1 auto; min-width: 0; word-break: break-all; }
   .viewer { position: fixed; inset: 0; z-index: 10; overflow-y: auto; background: var(--page); padding: 0 16px 48px; }
   /* The title and Close stay put at the top while the pictures scroll under them. */
   .viewer .bar { position: sticky; top: 0; z-index: 1; background: var(--page); max-width: 640px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: max(12px, env(safe-area-inset-top)) 0 12px; border-bottom: 0.5px solid rgba(var(--ink), 0.15); }
