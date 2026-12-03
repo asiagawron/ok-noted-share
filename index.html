@@ -61,7 +61,7 @@
     padding: 12px 0; border-bottom: 0.5px solid rgba(var(--ink), 0.15);
   }
   .row .label { flex: 0 1 auto; }
-  .row .value { flex: 1 1 auto; text-align: right; overflow-wrap: anywhere; }
+  .row .value { flex: 1 1 auto; min-width: 0; text-align: right; overflow-wrap: anywhere; }
   .row .lines { flex: 1 1 auto; text-align: right; display: flex; flex-direction: column; gap: 4px; }
   .row.stacked { flex-direction: column; align-items: stretch; gap: 8px; }
   .row.stacked .top { display: flex; justify-content: space-between; gap: 16px; }
@@ -85,6 +85,16 @@
   .file { color: var(--accent); display: inline-flex; align-items: center; gap: 6px; text-align: left; }
   .file svg { flex: 0 0 auto; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .row .value .file, .row .lines .file { text-align: right; }
+  /* A web link: a link icon and the address in the accent colour, like a file. */
+  .link { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; vertical-align: bottom; }
+  .link svg { flex: 0 0 auto; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  /* In a row, a long address or file name stays on one line and ends in "…" (it still opens in full). */
+  .link span, .row .value .file { max-width: 100%; }
+  .link span, .row .value .file span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* The Attachments list: each name has the whole width, never shortened. */
+  .row.attachment { justify-content: flex-start; }
+  .row.attachment .file { display: flex; width: 100%; }
+  .row.attachment .file span { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
   .viewer { position: fixed; inset: 0; z-index: 10; overflow-y: auto; background: var(--page); padding: 0 16px 48px; }
   /* The title and Close stay put at the top while the pictures scroll under them. */
   .viewer .bar { position: sticky; top: 0; z-index: 1; background: var(--page); max-width: 640px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: max(12px, env(safe-area-inset-top)) 0 12px; border-bottom: 0.5px solid rgba(var(--ink), 0.15); }
@@ -124,6 +134,8 @@
 
   const escape = (text) => String(text ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+  const LINK = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`;
+
   /// Emails, phone numbers and links can be tapped, like in the app.
   function linkify(text) {
     const value = String(text ?? "");
@@ -132,7 +144,7 @@
     if (/^(https?:\/\/|www\.)\S+$/i.test(value)) {
       const href = value.startsWith("http") ? value : "https://" + value;
       const shown = value.replace(/^https?:\/\//i, "").replace(/^www\./i, "").replace(/\/+$/, "");
-      return `<a href="${escape(href)}" target="_blank" rel="noopener">${escape(shown)}</a>`;
+      return `<a class="link" href="${escape(href)}" target="_blank" rel="noopener">${LINK}<span>${escape(shown)}</span></a>`;
     }
     return escape(value);
   }
@@ -247,7 +259,7 @@
         html += `<div class="row"><div class="label">${escape(row.label)}</div>${shown}</div>`;
       }
       for (const file of section.files || []) {
-        html += `<div class="row"><div class="label">${fileLink(file)}</div></div>`;
+        html += `<div class="row attachment">${fileLink(file)}</div>`;
       }
       html += `</section>`;
     }
