@@ -81,6 +81,8 @@
   ol.deliverables li.done .title { color: rgba(var(--ink), 0.45); }
   ol.deliverables li.done .detail { color: rgba(var(--ink), 0.2); }
   ol.deliverables .check { flex: 0 0 auto; width: 17px; height: 17px; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  /* An open one keeps the checkmark's place (empty), so every line wraps at the same width. */
+  ol.deliverables .check.open { visibility: hidden; }
   a { color: var(--accent); text-decoration: none; }
   /* An attachment: a paperclip and its name in the accent colour, so it reads as something to open. */
   .file { color: var(--accent); display: inline-flex; align-items: center; gap: 6px; text-align: left; }
@@ -262,7 +264,7 @@
           const done = row.deliverables.filter((item) => item.done).length;
           const items = row.deliverables.map((item) => `<li class="${item.done ? "done" : ""}">
               <div class="text"><div class="title">${linkify(item.title)}</div>${item.detail ? `<div class="detail">${linkify(item.detail)}</div>` : ""}</div>
-              ${item.done ? `<svg class="check" viewBox="0 0 16 16" aria-label="Done"><path d="M2.5 8.5l3.5 3.5 7.5-8" /></svg>` : ""}
+              <svg class="check${item.done ? "" : " open"}" viewBox="0 0 16 16"${item.done ? ` aria-label="Done"` : ` aria-hidden="true"`}><path d="M2.5 8.5l3.5 3.5 7.5-8" /></svg>
             </li>`).join("");
           html += `<div class="row stacked"><div class="top"><div class="label">${escape(row.label)}</div><div class="value">${done}/${row.deliverables.length}</div></div>
             <ol class="deliverables">${items}</ol></div>`;
