@@ -17,14 +17,16 @@
 <title>Project</title>
 <style>
   :root {
-    --page: #ffffff;
+    /* The app's grouped page and its cards (the system's grouped background and card colours). */
+    --page: #f2f2f7;
+    --card: #ffffff;
     --ink: 0, 0, 0;
     /* The default system blue (light and dark), whatever accent the app uses. */
     --accent: #007aff;
     --gap: 24px;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --page: #000000; --ink: 255, 255, 255; --accent: #0a84ff; }
+    :root { --page: #000000; --card: #1c1c1e; --ink: 255, 255, 255; --accent: #0a84ff; }
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; background: var(--page); }
@@ -53,13 +55,18 @@
   .from .group { margin-top: 10px; }
 
   section { margin-top: var(--gap); }
-  /* Section headers: full white, bold, a size below the title. */
-  section h2 { margin: 0; padding: 12px 0; font-size: 24px; font-weight: 700; letter-spacing: -0.2px; color: rgb(var(--ink)); }
+  /* Section titles as on the project screen: semibold, in the grey of the values, above the card
+     and in line with the text on it. */
+  section h2 { margin: 0; padding: 0 16px 8px; font-size: 17px; font-weight: 600; color: rgba(var(--ink), 0.45); }
+  /* Each section's rows sit on one rounded card, like the app's project and Settings screens. */
+  .card { background: var(--card); border-radius: 26px; overflow: hidden; }
 
   .row {
     display: flex; justify-content: space-between; align-items: center; gap: 16px;
-    padding: 12px 0; border-bottom: 0.5px solid rgba(var(--ink), 0.15);
+    padding: 12px 16px;
   }
+  /* The line between two rows starts where the text does and runs to the card's edge (none under the last). */
+  .card .row + .row { box-shadow: inset 16px 0 0 var(--card), inset 0 0.5px 0 rgba(var(--ink), 0.15); }
   /* A row's name stays on one line; the value next to it gives way (a long one ends in "…"). */
   .row .label { flex: 0 0 auto; white-space: nowrap; }
   .row .value { flex: 1 1 auto; min-width: 0; text-align: right; overflow-wrap: anywhere; }
@@ -256,7 +263,7 @@
       ${owner.length ? `<div class="from">${ownerLines.join("")}</div>` : ""}
     </header>`;
     for (const section of page.sections || []) {
-      html += `<section><h2>${escape(section.title)}</h2>`;
+      html += `<section><h2>${escape(section.title)}</h2><div class="card">`;
       for (const row of section.rows || []) {
         // Deliverables: the name with "done/all" on the far right, then each one under it,
         // its details below in smaller text, and a checkmark on the right once it's done (like the app).
@@ -287,7 +294,7 @@
       for (const file of section.files || []) {
         html += `<div class="row attachment">${fileLink(file)}</div>`;
       }
-      html += `</section>`;
+      html += `</div></section>`;
     }
     const updated = page.updated ? new Date(page.updated) : null;
     // "Updated 30 Nov 2026, 13:05" - the date and the time, in the reader's own time zone.
