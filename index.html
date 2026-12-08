@@ -97,9 +97,9 @@
   /* In a row, a long address or file name stays on one line and ends in "…" (it still opens in full). */
   .link span, .row .value .file { max-width: 100%; }
   .link span, .row .value .file span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  /* A web link takes at most half the row's width, however long the address; one in running
-     text (a to-do, a revision) at most half the card's. */
-  .row .value:has(.link), .row .lines:has(.link) { max-width: 50%; }
+  /* A web link or a file takes at most half the row's width, however long the address or name;
+     a web link in running text (a to-do, a revision) at most half the card's. */
+  .row .value:has(.link, .file), .row .lines:has(.link, .file) { max-width: 50%; }
   .title .link, .detail .link { max-width: 50%; }
   /* The Attachments list: each name has the whole width, never shortened. */
   .row.attachment { justify-content: flex-start; }
