@@ -318,7 +318,7 @@
       const data = await response.json();
       const record = data.records && data.records[0];
       if (!record || record.serverErrorCode || !record.fields || !record.fields.payload) {
-        return showState("This project isn't shared any more", "Ask for a new link if you still need it.");
+        return showState("This project isn't shared right now", "This link will work again once it's shared again.");
       }
       const page = JSON.parse(record.fields.payload.value);
       // The page shows even if the files can't be reached (they just aren't links then).
